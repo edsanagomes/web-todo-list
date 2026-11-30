@@ -150,16 +150,3 @@ export async function addCategory(
     }
   }
 }
-
-export async function loadCategories() {
-  try {
-    const data = await getCategories()
-    categories.length = 0
-    categories.push(...data)
-    renderCategories()
-  } catch {
-    if (errorMessage) {
-      errorMessage.textContent = loadErrorMessage
-    }
-  }
-}
