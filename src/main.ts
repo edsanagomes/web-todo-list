@@ -1,8 +1,10 @@
 import './style.css'
 import { deleteTodos, getTodos, updateTodos } from './api.ts'
+import { addCategory, renderCategories } from './categories'
 import { elements } from './dom'
 import { addTodo } from './todos'
-import type { todo } from './types.ts'
+import type { Category, Todo } from './types.ts'
+export const categories: Category[] = []
 
 const {
   input,
@@ -12,12 +14,21 @@ const {
   overdueMessage,
   errorMessage,
   deleteErrorMessage,
+  categoryNameInput,
+  categoryAddButton,
 } = elements
-const todos: todo[] = []
+const todos: Todo[] = []
+
 const requiredDomErreur =
   'Fatal Error: A required DOM element could not be found.'
 
-if (!input || !button || !deleteAllBtn) {
+if (
+  !input ||
+  !button ||
+  !deleteAllBtn ||
+  !categoryAddButton ||
+  !categoryNameInput
+) {
   // ! - if elements doesn't exist
   throw new Error(requiredDomErreur)
 }
@@ -59,7 +70,7 @@ function renderTodos() {
   checkOverdueAlert()
 }
 
-function createCheckbox(todo: todo): HTMLInputElement {
+function createCheckbox(todo: Todo): HTMLInputElement {
   if (!errorMessage) {
     throw new Error(requiredDomErreur)
   }
@@ -171,6 +182,14 @@ button.addEventListener('click', () => {
 input.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
     addTodo(todos, renderTodos)
+  }
+})
+categoryAddButton.addEventListener('click', () => {
+  addCategory(categories, renderCategories)
+})
+categoryNameInput.addEventListener('keydown', (event) => {
+  if (event.key === 'Enter') {
+    addCategory(categories, renderCategories)
   }
 })
 
