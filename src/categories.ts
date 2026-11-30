@@ -8,8 +8,13 @@ import { elements } from './dom'
 import { categories } from './main'
 import type { Category } from './types'
 
-const { categoryNameInput, categoryColorInput, categoriesList, errorMessage } =
-  elements
+const {
+  categoryNameInput,
+  categoryColorInput,
+  categoriesList,
+  errorMessage,
+  loadErrorMessage,
+} = elements
 
 function createColorBadge(color: string): HTMLSpanElement {
   const badge = document.createElement('span')
@@ -70,8 +75,7 @@ export function renderCategories() {
         renderCategories()
       } catch {
         if (errorMessage) {
-          errorMessage.textContent =
-            'Unable to update the category, please try again'
+          errorMessage.textContent = loadErrorMessage
         }
       }
     })
@@ -95,8 +99,7 @@ export function renderCategories() {
         renderCategories()
       } catch {
         if (errorMessage) {
-          errorMessage.textContent =
-            'Unable to delete the category, please try again'
+          errorMessage.textContent = loadErrorMessage
         }
       }
     })
@@ -138,13 +141,12 @@ export async function addCategory(
     const data = await getCategories()
     categories.length = 0
     categories.push(...data)
-    console.log(categories)
+
     renderCategories()
     categoryNameInput.value = ''
   } catch {
     if (errorMessage) {
-      errorMessage.textContent =
-        'Unable to create the category, please try again'
+      errorMessage.textContent = loadErrorMessage
     }
   }
 }
@@ -157,7 +159,7 @@ export async function loadCategories() {
     renderCategories()
   } catch {
     if (errorMessage) {
-      errorMessage.textContent = 'Unable to load categories, please try again'
+      errorMessage.textContent = loadErrorMessage
     }
   }
 }

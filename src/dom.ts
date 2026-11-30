@@ -21,6 +21,7 @@ export const elements = {
     '#categories-elements',
   ),
   today: new Date().toLocaleDateString('en-CA'),
+  loadErrorMessage: 'Unable to delete the category, please try again',
 }
 
 export const Url = 'https://api.todos.in.jt-lab.ch'

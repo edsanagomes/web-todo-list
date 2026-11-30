@@ -64,13 +64,13 @@ export async function createCategory(
 
 export async function updateCategory(
   id: number,
-  name: string,
+  title: string,
   color: string,
 ): Promise<void> {
   const response = await fetch(`${Url}/categories?id=eq.${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ name: name, color: color }),
+    body: JSON.stringify({ title: title, color: color }),
   })
   if (!response.ok) {
     throw new Error('Unable to update category !')
