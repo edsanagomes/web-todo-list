@@ -1,10 +1,10 @@
 import { createTodos, getTodos } from './api'
 import { elements } from './dom'
-import type { todo } from './types'
+import type { Todo } from './types'
 
 const { dateInput, errorMessage, input, today, deleteErrorMessage } = elements
 
-export async function addTodo(todos: todo[], renderTodos: () => void) {
+export async function addTodo(todos: Todo[], renderTodos: () => void) {
   if (!dateInput || !errorMessage || !input) {
     throw new Error('Fatal Error: A required DOM element could not be found.')
   }

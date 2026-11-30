@@ -10,13 +10,31 @@
     <h1>Web todolist app</h1>
     <p id="overdue-message">You have overdue tasks !</p>
     <p id="error-message"></p>
-    <div class="input-container">
-    <input type="text" id="todo-input" placeholder="" />
-    <input type="date" id="todo-date-input" />
-    <button type="button" id="add-todo-button" class="btn">add</button>
-    <button type="button" id="delete-all" class="btn">delete all</button> 
-  </div>
-    <ul id="todo-elements"></ul>
+    <div class="app-layout">
+      <section id="todos-section">
+        <div class="input-container">
+          <input type="text" id="todo-input" placeholder="add a todo" />
+          <input type="date" id="todo-date-input" />
+          <button type="button" id="add-todo-button" class="btn">add</button>
+          <button type="button" id="delete-all" class="btn">delete all</button>
+        </div>
+        <ul id="todo-elements"></ul>
+      </section>
+
+      <section id="categories-section">
+        <div class="input-container">
+          <input
+            type="text"
+            id="category-name-input"
+            placeholder="add a category"
+          />
+          <input type="color" id="category-color-input" />
+          <button type="button" id="category-add-button" class="btn">add</button>
+        </div>
+        <ul id="categories-elements"></ul>
+      </section>
+    </div>
+
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
