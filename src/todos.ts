@@ -1,12 +1,12 @@
+import { createTodos, getTodos } from './api'
 import { elements } from './dom'
-
-const { dateInput, errorMessage, input, today } = elements
-
 import type { todo } from './types'
 
-export function addTodo(todos: todo[], renderTodos: Function) {
+const { dateInput, errorMessage, input, today, deleteErrorMessage } = elements
+
+export async function addTodo(todos: todo[], renderTodos: () => void) {
   if (!dateInput || !errorMessage || !input) {
-    throw new Error('requiredDomErreur')
+    throw new Error('Fatal Error: A required DOM element could not be found.')
   }
   const text = input.value.trim()
   if (text === '') {
@@ -18,20 +18,20 @@ export function addTodo(todos: todo[], renderTodos: Function) {
     return
   }
   errorMessage.textContent = ''
-  todos.push({ text: text, completed: false, date: dateInput.value })
-  saveTodos(todos)
-  renderTodos()
-  input.value = ''
-  dateInput.value = ''
-}
-
-export function saveTodos(todos: todo[]) {
-  if (!errorMessage) {
-    throw new Error('requiredDomErreur')
-  }
   try {
-    localStorage.setItem('todos', JSON.stringify(todos))
+    await createTodos({
+      title: text,
+      due_date: dateInput.value || null,
+      done: false,
+      content: null,
+    })
+    const data = await getTodos()
+    todos.length = 0
+    todos.push(...data)
+    renderTodos()
+    input.value = ''
+    dateInput.value = ''
   } catch {
-    errorMessage.textContent = 'storage is full or blocked'
+    errorMessage.textContent = deleteErrorMessage
   }
 }

@@ -1,0 +1,41 @@
+import { Url } from './dom'
+import type { todo } from './types'
+
+export async function getTodos(): Promise<todo[]> {
+  const response = await fetch(`${Url}/todos`)
+  if (!response.ok) {
+    throw new Error('Unable to retrieve tasks !')
+  }
+  return await response.json()
+}
+
+export async function createTodos(newTodo: Omit<todo, 'id'>) {
+  const response = await fetch(`${Url}/todos`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(newTodo),
+  })
+  if (!response.ok) {
+    throw new Error('Unable to create task !')
+  }
+}
+
+export async function updateTodos(id: number, done: boolean): Promise<void> {
+  const response = await fetch(`${Url}/todos?id=eq.${id}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ done: done }),
+  })
+  if (!response.ok) {
+    throw new Error('Unable to update task !')
+  }
+}
+
+export async function deleteTodos(id: number): Promise<void> {
+  const response = await fetch(`${Url}/todos?id=eq.${id}`, {
+    method: 'DELETE',
+  })
+  if (!response.ok) {
+    throw new Error('Unable to delete task !')
+  }
+}
