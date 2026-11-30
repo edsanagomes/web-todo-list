@@ -7,6 +7,7 @@ export const elements = {
   dateInput: document.querySelector<HTMLInputElement>('#todo-date-input'),
   overdueMessage:
     document.querySelector<HTMLParagraphElement>('#overdue-message'),
+  deleteErrorMessage: 'Unable to delete the task, please try again',
   today: new Date().toLocaleDateString('en-CA'),
 }
 

@@ -4,8 +4,15 @@ import { elements } from './dom'
 import { addTodo } from './todos'
 import type { todo } from './types.ts'
 
-const { input, button, list, deleteAllBtn, overdueMessage, errorMessage } =
-  elements
+const {
+  input,
+  button,
+  list,
+  deleteAllBtn,
+  overdueMessage,
+  errorMessage,
+  deleteErrorMessage,
+} = elements
 const todos: todo[] = []
 const requiredDomErreur =
   'Fatal Error: A required DOM element could not be found.'
@@ -39,7 +46,7 @@ function renderTodos() {
         todos.push(...todosRestant)
         renderTodos()
       } catch {
-        errorMessage.textContent = 'Unable to delete the task, please try again'
+        errorMessage.textContent = deleteErrorMessage
       }
     })
 
@@ -67,7 +74,7 @@ function createCheckbox(todo: todo): HTMLInputElement {
       checkOverdueAlert()
     } catch {
       checkbox.checked = todo.done
-      errorMessage.textContent = 'Unable to update the task, please try again'
+      errorMessage.textContent = deleteErrorMessage
     }
   })
   return checkbox
@@ -141,7 +148,7 @@ async function deleteAll() {
     todos.length = 0
     renderTodos()
   } catch {
-    errorMessage.textContent = 'Unable to delete the tasks, please try again'
+    errorMessage.textContent = deleteErrorMessage
   }
 }
 
@@ -154,7 +161,7 @@ async function loadTodos() {
     todos.push(...data)
     renderTodos()
   } catch {
-    errorMessage.textContent = 'Unable to load the tasks, please try again'
+    errorMessage.textContent = deleteErrorMessage
   }
 }
 

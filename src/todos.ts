@@ -2,7 +2,7 @@ import { createTodos, getTodos } from './api'
 import { elements } from './dom'
 import type { todo } from './types'
 
-const { dateInput, errorMessage, input, today } = elements
+const { dateInput, errorMessage, input, today, deleteErrorMessage } = elements
 
 export async function addTodo(todos: todo[], renderTodos: () => void) {
   if (!dateInput || !errorMessage || !input) {
@@ -32,6 +32,6 @@ export async function addTodo(todos: todo[], renderTodos: () => void) {
     input.value = ''
     dateInput.value = ''
   } catch {
-    errorMessage.textContent = 'Unable to create the task, please try again'
+    errorMessage.textContent = deleteErrorMessage
   }
 }

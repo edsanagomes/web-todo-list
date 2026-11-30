@@ -6,10 +6,10 @@ export async function getTodos(): Promise<todo[]> {
   if (!response.ok) {
     throw new Error('Unable to retrieve tasks !')
   }
-  return response.json()
+  return await response.json()
 }
 
-export async function createTodos(newTodo: Omit<todo, 'id'>): Promise<void> {
+export async function createTodos(newTodo: Omit<todo, 'id'>) {
   const response = await fetch(`${Url}/todos`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
