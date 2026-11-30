@@ -1,7 +1,7 @@
 export type todo = {
+  id: number
   title: string
-  done: boolean
-  due_date: string
   content: string | null
-  id?: number
+  done: boolean
+  due_date: string | null
 }

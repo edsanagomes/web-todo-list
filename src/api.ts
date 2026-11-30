@@ -9,7 +9,7 @@ export async function getTodos(): Promise<todo[]> {
   return response.json()
 }
 
-export async function createTodos(newTodo: todo): Promise<todo> {
+export async function createTodos(newTodo: Omit<todo, 'id'>): Promise<void> {
   const response = await fetch(`${Url}/todos`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
@@ -18,14 +18,13 @@ export async function createTodos(newTodo: todo): Promise<todo> {
   if (!response.ok) {
     throw new Error('Unable to create task !')
   }
-  return response.json()
 }
 
-export async function updateTodos(todoItem: todo): Promise<void> {
-  const response = await fetch(`${Url}/todos/${todoItem.id}`, {
+export async function updateTodos(id: number, done: boolean): Promise<void> {
+  const response = await fetch(`${Url}/todos?id=eq.${id}`, {
     method: 'PATCH',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ completed: todoItem.done }),
+    body: JSON.stringify({ done: done }),
   })
   if (!response.ok) {
     throw new Error('Unable to update task !')
@@ -33,7 +32,7 @@ export async function updateTodos(todoItem: todo): Promise<void> {
 }
 
 export async function deleteTodos(id: number): Promise<void> {
-  const response = await fetch(`${Url}/todos/${id}`, {
+  const response = await fetch(`${Url}/todos?id=eq.${id}`, {
     method: 'DELETE',
   })
   if (!response.ok) {

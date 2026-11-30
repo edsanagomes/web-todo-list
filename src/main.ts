@@ -1,11 +1,12 @@
 import './style.css'
-import { getTodos } from './api.ts'
+import { deleteTodos, getTodos, updateTodos } from './api.ts'
 import { elements } from './dom'
-import { addTodo, saveTodos } from './todos'
+import { addTodo } from './todos'
 import type { todo } from './types.ts'
 
-const { input, button, list, deleteAllBtn, overdueMessage } = elements
-const todos: todo[] = await getTodos()
+const { input, button, list, deleteAllBtn, overdueMessage, errorMessage } =
+  elements
+const todos: todo[] = []
 const requiredDomErreur =
   'Fatal Error: A required DOM element could not be found.'
 
@@ -16,12 +17,11 @@ if (!input || !button || !deleteAllBtn) {
 
 function renderTodos() {
   // display all todos in the list
-  if (!list) {
-    throw new Error('requiredDomErreur')
+  if (!list || !errorMessage) {
+    throw new Error(requiredDomErreur)
   }
-
   list.innerHTML = ''
-  todos.forEach((todo, index) => {
+  todos.forEach((todo) => {
     const item = document.createElement('li')
     if (todo.due_date) {
       item.classList.add(getUrgencyColor(todo.due_date))
@@ -29,7 +29,19 @@ function renderTodos() {
     const checkbox = createCheckbox(todo)
     const span = createSpan(todo.title)
     const dateParagraph = createDateElement(todo.due_date)
-    const removeBtn = createRemoveButton(index)
+    const removeBtn = createRemoveButton()
+    removeBtn.addEventListener('click', async () => {
+      errorMessage.textContent = ''
+      try {
+        await deleteTodos(todo.id)
+        const todosRestant = todos.filter((el) => el.id !== todo.id)
+        todos.length = 0
+        todos.push(...todosRestant)
+        renderTodos()
+      } catch {
+        errorMessage.textContent = 'Unable to delete the task, please try again'
+      }
+    })
 
     item.appendChild(checkbox)
     item.appendChild(span)
@@ -41,12 +53,22 @@ function renderTodos() {
 }
 
 function createCheckbox(todo: todo): HTMLInputElement {
+  if (!errorMessage) {
+    throw new Error(requiredDomErreur)
+  }
   const checkbox = document.createElement('input')
   checkbox.type = 'checkbox'
   checkbox.checked = todo.done
-  checkbox.addEventListener('change', () => {
-    todo.done = checkbox.checked
-    saveTodos(todos)
+  checkbox.addEventListener('change', async () => {
+    errorMessage.textContent = ''
+    try {
+      await updateTodos(todo.id, checkbox.checked)
+      todo.done = checkbox.checked
+      checkOverdueAlert()
+    } catch {
+      checkbox.checked = todo.done
+      errorMessage.textContent = 'Unable to update the task, please try again'
+    }
   })
   return checkbox
 }
@@ -54,7 +76,7 @@ function createCheckbox(todo: todo): HTMLInputElement {
 function checkOverdueAlert() {
   if (!overdueMessage) return
   const hasOverdue = todos.some((todo) => {
-    if (!todo.due_date) return false
+    if (!todo.due_date || todo.done) return false
     return getUrgencyColor(todo.due_date) === 'urgent-overdue'
   })
   if (hasOverdue) {
@@ -64,7 +86,7 @@ function checkOverdueAlert() {
   }
 }
 
-function createDateElement(date?: string): HTMLParagraphElement {
+function createDateElement(date: string | null): HTMLParagraphElement {
   const dateParagraph = document.createElement('p')
   if (date) {
     const timeElement = document.createElement('time')
@@ -77,17 +99,14 @@ function createDateElement(date?: string): HTMLParagraphElement {
   return dateParagraph
 }
 
-function createRemoveButton(index: number): HTMLButtonElement {
+function createRemoveButton(): HTMLButtonElement {
   const removeBtn = document.createElement('button')
+  removeBtn.type = 'button'
   const icon = document.createElement('img')
   removeBtn.appendChild(icon)
   icon.src = 'src/delete_icon.svg'
+  icon.alt = 'Delete'
   removeBtn.classList.add('remove-btn')
-  removeBtn.addEventListener('click', () => {
-    todos.splice(index, 1)
-    saveTodos(todos)
-    renderTodos()
-  })
   return removeBtn
 }
 
@@ -110,11 +129,35 @@ function getUrgencyColor(dateString: string): string {
   return 'urgent-later'
 }
 
-function deleteAll() {
-  todos.length = 0
-  localStorage.removeItem('todos')
-  renderTodos()
+async function deleteAll() {
+  if (!errorMessage) {
+    throw new Error(requiredDomErreur)
+  }
+  errorMessage.textContent = ''
+  try {
+    for (const todo of todos) {
+      await deleteTodos(todo.id)
+    }
+    todos.length = 0
+    renderTodos()
+  } catch {
+    errorMessage.textContent = 'Unable to delete the tasks, please try again'
+  }
 }
+
+async function loadTodos() {
+  if (!errorMessage) {
+    throw new Error(requiredDomErreur)
+  }
+  try {
+    const data = await getTodos()
+    todos.push(...data)
+    renderTodos()
+  } catch {
+    errorMessage.textContent = 'Unable to load the tasks, please try again'
+  }
+}
+
 button.addEventListener('click', () => {
   addTodo(todos, renderTodos)
 })
@@ -125,5 +168,4 @@ input.addEventListener('keydown', (event) => {
 })
 
 deleteAllBtn.addEventListener('click', deleteAll)
-renderTodos()
-console.log('Hello from typescript')
+loadTodos()
