@@ -4,6 +4,7 @@ import {
   getCategories,
   updateCategory,
 } from './api'
+import { renderCategorySelect } from './categoriesTodos'
 import { elements } from './dom'
 import { categories } from './main'
 import type { Category } from './types'
@@ -97,6 +98,7 @@ export function renderCategories() {
         categories.length = 0
         categories.push(...remaining)
         renderCategories()
+        renderCategorySelect(categories)
       } catch {
         if (errorMessage) {
           errorMessage.textContent = loadErrorMessage
@@ -143,6 +145,7 @@ export async function addCategory(
     categories.push(...data)
 
     renderCategories()
+    renderCategorySelect(categories)
     categoryNameInput.value = ''
   } catch {
     if (errorMessage) {

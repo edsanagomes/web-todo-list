@@ -11,3 +11,8 @@ export type Category = {
   title: string
   color: string
 }
+
+export interface CategoryTodo {
+  category_id: number
+  todo_id: number
+}

@@ -1,10 +1,12 @@
 import './style.css'
-import { deleteTodos, getTodos, updateTodos } from './api.ts'
+import { deleteTodos, getCategories, getTodos, updateTodos } from './api.ts'
 import { addCategory, renderCategories } from './categories'
+import { getCategoryTodos, renderCategorySelect } from './categoriesTodos'
 import { elements } from './dom'
 import { addTodo } from './todos'
-import type { Category, Todo } from './types.ts'
+import type { Category, CategoryTodo, Todo } from './types.ts'
 export const categories: Category[] = []
+export const categoryTodo: CategoryTodo[] = []
 
 const {
   input,
@@ -18,7 +20,6 @@ const {
   categoryAddButton,
 } = elements
 const todos: Todo[] = []
-
 const requiredDomErreur =
   'Fatal Error: A required DOM element could not be found.'
 
@@ -44,6 +45,18 @@ function renderTodos() {
     if (todo.due_date) {
       item.classList.add(getUrgencyColor(todo.due_date))
     }
+    const link = categoryTodo.find((entry) => entry.todo_id === todo.id)
+    const cat = link
+      ? categories.find((itemCat) => itemCat.id === link.category_id)
+      : undefined
+
+    const categorySpan = document.createElement('span')
+    if (cat) {
+      categorySpan.textContent = cat.title
+      item.style.borderColor = cat.color
+    } else {
+      categorySpan.textContent = 'no category'
+    }
     const checkbox = createCheckbox(todo)
     const span = createSpan(todo.title)
     const dateParagraph = createDateElement(todo.due_date)
@@ -63,6 +76,7 @@ function renderTodos() {
 
     item.appendChild(checkbox)
     item.appendChild(span)
+    item.appendChild(categorySpan)
     item.appendChild(dateParagraph)
     item.appendChild(removeBtn)
     list.appendChild(item)
@@ -162,14 +176,22 @@ async function deleteAll() {
     errorMessage.textContent = deleteErrorMessage
   }
 }
-
 async function loadTodos() {
   if (!errorMessage) {
     throw new Error(requiredDomErreur)
   }
   try {
-    const data = await getTodos()
-    todos.push(...data)
+    const [fetchedTodos, fetchedCategories, fetchedLinks] = await Promise.all([
+      getTodos(),
+      getCategories(),
+      getCategoryTodos(),
+    ])
+
+    todos.splice(0, todos.length, ...fetchedTodos)
+    categories.splice(0, categories.length, ...fetchedCategories)
+    categoryTodo.splice(0, categoryTodo.length, ...fetchedLinks)
+
+    renderCategorySelect(categories)
     renderTodos()
   } catch {
     errorMessage.textContent = deleteErrorMessage

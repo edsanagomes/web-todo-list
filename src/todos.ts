@@ -1,11 +1,20 @@
 import { createTodos, getTodos } from './api'
+import { createCategoryTodo, getCategoryTodos } from './categoriesTodos'
 import { elements } from './dom'
+import { categoryTodo } from './main'
 import type { Todo } from './types'
 
-const { dateInput, errorMessage, input, today, deleteErrorMessage } = elements
+const {
+  dateInput,
+  errorMessage,
+  input,
+  today,
+  deleteErrorMessage,
+  todoCategorySelect,
+} = elements
 
 export async function addTodo(todos: Todo[], renderTodos: () => void) {
-  if (!dateInput || !errorMessage || !input) {
+  if (!dateInput || !errorMessage || !input || !todoCategorySelect) {
     throw new Error('Fatal Error: A required DOM element could not be found.')
   }
   const text = input.value.trim()
@@ -19,18 +28,32 @@ export async function addTodo(todos: Todo[], renderTodos: () => void) {
   }
   errorMessage.textContent = ''
   try {
-    await createTodos({
+    const createdTodo = await createTodos({
       title: text,
       due_date: dateInput.value || null,
       done: false,
       content: null,
     })
-    const data = await getTodos()
+
+    if (todoCategorySelect.value !== '') {
+      await createCategoryTodo(Number(todoCategorySelect.value), createdTodo.id)
+    }
+
+    const [updatedTodos, updatedLinks] = await Promise.all([
+      getTodos(),
+      getCategoryTodos(),
+    ])
+
     todos.length = 0
-    todos.push(...data)
+    todos.push(...updatedTodos)
+
+    categoryTodo.length = 0
+    categoryTodo.push(...updatedLinks)
+
     renderTodos()
     input.value = ''
     dateInput.value = ''
+    todoCategorySelect.value = ''
   } catch {
     errorMessage.textContent = deleteErrorMessage
   }

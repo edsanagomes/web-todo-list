@@ -4,7 +4,6 @@ body {
   margin: 0;
   display: flex;
   flex-direction: column;
-  justify-content: center;
   align-items: center;
 }
 
@@ -14,8 +13,6 @@ body {
 
 .app-layout {
   display: flex;
-  flex-direction: row;
-  align-items: flex-start;
   justify-content: center;
   gap: 80px;
   width: 100%;
@@ -25,13 +22,11 @@ body {
 }
 
 #todos-section {
-  position: absolute;
-  left: 35.2rem;
+  margin-right: 40px;
 }
 
 #categories-section {
-  position: absolute;
-  right: 46.25rem;
+  margin-left: 0;
 }
 
 #todo-input,
@@ -50,6 +45,28 @@ body {
 #todo-date-input {
   padding: 8px 10px;
   font-size: 1rem;
+}
+
+.btn {
+  background-color: #3b82f6;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+#delete-all,
+#categories-elements .btn:last-of-type {
+  background-color: #ef4444;
+}
+
+.btn:hover {
+  background-color: #2563eb;
+}
+
+#delete-all:hover,
+#categories-elements .btn:last-of-type:hover {
+  background-color: #dc2626;
 }
 
 #todo-elements {
