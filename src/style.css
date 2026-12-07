@@ -73,7 +73,6 @@ body {
   margin-top: 15px;
   list-style: none;
 }
-
 #todo-elements li,
 #categories-elements li {
   background: #f1f1f1;
@@ -81,6 +80,7 @@ body {
   gap: 10px;
   margin-bottom: 5px;
   border-radius: 4px;
+  border: 3px solid transparent;
   display: flex;
   align-items: center;
 }

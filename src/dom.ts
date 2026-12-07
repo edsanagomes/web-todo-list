@@ -23,6 +23,9 @@ export const elements = {
   todoCategorySelect: document.querySelector<HTMLSelectElement>(
     '#todo-category-select',
   ),
+  missingDomErrorMessage:
+    'Fatal Error: A required DOM element could not be found.',
+  emptyCategoryNameErrorMessage: 'Unable to retrieve category todos !',
   today: new Date().toLocaleDateString('en-CA'),
   loadErrorMessage: 'Something went wrong, please try again !',
 }

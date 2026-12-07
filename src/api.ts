@@ -10,19 +10,23 @@ export async function getTodos(): Promise<Todo[]> {
 }
 
 export async function createTodos(newTodo: Omit<Todo, 'id'>): Promise<Todo> {
-  const response = await fetch(`${Url}/todos`, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Prefer: 'return=representation',
-    },
-    body: JSON.stringify(newTodo),
-  })
-  if (!response.ok) {
+  try {
+    const response = await fetch(`${Url}/todos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation',
+      },
+      body: JSON.stringify(newTodo),
+    })
+    if (!response.ok) {
+      throw new Error()
+    }
+    const created: Todo[] = await response.json()
+    return created[0]
+  } catch {
     throw new Error('Unable to create task !')
   }
-  const created: Todo[] = await response.json()
-  return created[0]
 }
 
 export async function updateTodos(id: number, done: boolean): Promise<void> {
