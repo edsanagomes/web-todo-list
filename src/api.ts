@@ -9,13 +9,22 @@ export async function getTodos(): Promise<Todo[]> {
   return await response.json()
 }
 
-export async function createTodos(newTodo: Omit<Todo, 'id'>) {
-  const response = await fetch(`${Url}/todos`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(newTodo),
-  })
-  if (!response.ok) {
+export async function createTodos(newTodo: Omit<Todo, 'id'>): Promise<Todo> {
+  try {
+    const response = await fetch(`${Url}/todos`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Prefer: 'return=representation',
+      },
+      body: JSON.stringify(newTodo),
+    })
+    if (!response.ok) {
+      throw new Error()
+    }
+    const created: Todo[] = await response.json()
+    return created[0]
+  } catch {
     throw new Error('Unable to create task !')
   }
 }
@@ -51,7 +60,6 @@ export async function getCategories(): Promise<Category[]> {
 export async function createCategory(
   newCategory: Omit<Category, 'id'>,
 ): Promise<void> {
-  console.log(newCategory)
   const response = await fetch(`${Url}/categories`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

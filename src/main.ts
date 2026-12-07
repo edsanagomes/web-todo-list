@@ -1,10 +1,12 @@
 import './style.css'
-import { deleteTodos, getTodos, updateTodos } from './api.ts'
+import { deleteTodos, getCategories, getTodos, updateTodos } from './api.ts'
 import { addCategory, renderCategories } from './categories'
+import { getCategoryTodos, renderCategorySelect } from './categoriesTodos'
 import { elements } from './dom'
 import { addTodo } from './todos'
-import type { Category, Todo } from './types.ts'
+import type { Category, CategoryTodo, Todo } from './types.ts'
 export const categories: Category[] = []
+export const categoryTodo: CategoryTodo[] = []
 
 const {
   input,
@@ -18,7 +20,6 @@ const {
   categoryAddButton,
 } = elements
 const todos: Todo[] = []
-
 const requiredDomErreur =
   'Fatal Error: A required DOM element could not be found.'
 
@@ -33,6 +34,64 @@ if (
   throw new Error(requiredDomErreur)
 }
 
+function createCategorySpan(todo: Todo, item: HTMLLIElement): HTMLSpanElement {
+  const link = categoryTodo.find((entry) => entry.todo_id === todo.id)
+  const cat = link
+    ? categories.find((itemCat) => itemCat.id === link.category_id)
+    : undefined
+
+  const categorySpan = document.createElement('span')
+  if (cat) {
+    categorySpan.textContent = cat.title
+    item.style.borderColor = cat.color
+  } else {
+    categorySpan.textContent = 'no category'
+  }
+  return categorySpan
+}
+
+function createTodoRemoveButton(
+  todo: Todo,
+  errorMessageEl: HTMLParagraphElement,
+): HTMLButtonElement {
+  const removeBtn = createRemoveButton()
+  removeBtn.addEventListener('click', async () => {
+    errorMessageEl.textContent = ''
+    try {
+      await deleteTodos(todo.id)
+      const todosRestant = todos.filter((el) => el.id !== todo.id)
+      todos.length = 0
+      todos.push(...todosRestant)
+      renderTodos()
+    } catch {
+      errorMessageEl.textContent = deleteErrorMessage
+    }
+  })
+  return removeBtn
+}
+
+function createTodoItem(
+  todo: Todo,
+  errorMessageEl: HTMLParagraphElement,
+): HTMLLIElement {
+  const item = document.createElement('li')
+  if (todo.due_date) {
+    item.classList.add(getUrgencyColor(todo.due_date))
+  }
+  const checkbox = createCheckbox(todo)
+  const span = createSpan(todo.title)
+  const categorySpan = createCategorySpan(todo, item)
+  const dateParagraph = createDateElement(todo.due_date)
+  const removeBtn = createTodoRemoveButton(todo, errorMessageEl)
+
+  item.appendChild(checkbox)
+  item.appendChild(span)
+  item.appendChild(categorySpan)
+  item.appendChild(dateParagraph)
+  item.appendChild(removeBtn)
+  return item
+}
+
 function renderTodos() {
   // display all todos in the list
   if (!list || !errorMessage) {
@@ -40,32 +99,7 @@ function renderTodos() {
   }
   list.innerHTML = ''
   todos.forEach((todo) => {
-    const item = document.createElement('li')
-    if (todo.due_date) {
-      item.classList.add(getUrgencyColor(todo.due_date))
-    }
-    const checkbox = createCheckbox(todo)
-    const span = createSpan(todo.title)
-    const dateParagraph = createDateElement(todo.due_date)
-    const removeBtn = createRemoveButton()
-    removeBtn.addEventListener('click', async () => {
-      errorMessage.textContent = ''
-      try {
-        await deleteTodos(todo.id)
-        const todosRestant = todos.filter((el) => el.id !== todo.id)
-        todos.length = 0
-        todos.push(...todosRestant)
-        renderTodos()
-      } catch {
-        errorMessage.textContent = deleteErrorMessage
-      }
-    })
-
-    item.appendChild(checkbox)
-    item.appendChild(span)
-    item.appendChild(dateParagraph)
-    item.appendChild(removeBtn)
-    list.appendChild(item)
+    list.appendChild(createTodoItem(todo, errorMessage))
   })
   checkOverdueAlert()
 }
@@ -168,8 +202,15 @@ async function loadTodos() {
     throw new Error(requiredDomErreur)
   }
   try {
-    const data = await getTodos()
-    todos.push(...data)
+    const [fetchedTodos, fetchedCategories, fetchedLinks] = await Promise.all([
+      getTodos(),
+      getCategories(),
+      getCategoryTodos(),
+    ])
+    todos.splice(0, todos.length, ...fetchedTodos)
+    categories.splice(0, categories.length, ...fetchedCategories)
+    categoryTodo.splice(0, categoryTodo.length, ...fetchedLinks)
+    renderCategorySelect(categories)
     renderTodos()
   } catch {
     errorMessage.textContent = deleteErrorMessage
