@@ -1,5 +1,5 @@
 import { Url } from './dom'
-import type { Category, Todo } from './types'
+import type { Category, CategoryTodo, Todo } from './types'
 
 export async function getTodos(): Promise<Todo[]> {
   const response = await fetch(`${Url}/todos`)
@@ -91,5 +91,61 @@ export async function deleteCategory(id: number): Promise<void> {
   })
   if (!response.ok) {
     throw new Error('Unable to delete category !')
+  }
+}
+
+export async function getCategoryTodos(): Promise<CategoryTodo[]> {
+  try {
+    const response = await fetch(`${Url}/categories_todos`)
+    if (!response.ok) {
+      throw new Error()
+    }
+    return await response.json()
+  } catch {
+    throw new Error('emptyCategoryNameErrorMessage')
+  }
+}
+
+export async function createCategoryTodo(
+  categoryId: number,
+  todoId: number,
+): Promise<void> {
+  try {
+    const response = await fetch(`${Url}/categories_todos`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        category_id: categoryId,
+        todo_id: todoId,
+      }),
+    })
+    if (!response.ok) {
+      throw new Error()
+    }
+  } catch {
+    throw new Error('Unable to link category to todo !')
+  }
+}
+
+export async function updateCategoryTodo(
+  todoId: number,
+  categoryId: number,
+): Promise<void> {
+  const response = await fetch(`${Url}/categories_todos?todo_id=eq.${todoId}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ category_id: categoryId }),
+  })
+  if (!response.ok) {
+    throw new Error('Unable to update todo category !')
+  }
+}
+
+export async function deleteCategoryTodo(todoId: number): Promise<void> {
+  const response = await fetch(`${Url}/categories_todos?todo_id=eq.${todoId}`, {
+    method: 'DELETE',
+  })
+  if (!response.ok) {
+    throw new Error('Unable to remove todo category !')
   }
 }
