@@ -23,11 +23,17 @@ export const elements = {
   todoCategorySelect: document.querySelector<HTMLSelectElement>(
     '#todo-category-select',
   ),
+  deleteAllCategoriesBtn: document.querySelector<HTMLButtonElement>(
+    '#delete-all-categories',
+  ),
   missingDomErrorMessage:
-    'Fatal Error: A required DOM element could not be found.',
+    'Fatal Error: A required DOM element could not be found !',
   emptyCategoryNameErrorMessage: 'Unable to retrieve category todos !',
   today: new Date().toLocaleDateString('en-CA'),
   loadErrorMessage: 'Something went wrong, please try again !',
+  todoFilterSelect: document.querySelector<HTMLSelectElement>(
+    '#todo-filter-select',
+  ),
 }
 
 export const Url = 'https://api.todos.in.jt-lab.ch'

@@ -1,33 +1,37 @@
-# Web todo template
+# Web todo app
+
+This is my first todoList app using [TypeScript](https://www.typescriptlang.org/), [vite](https://vite.dev/) and [RESTful API](https://docs.postgrest.org/en/v12/references/api/tables_views.html)
+
+## Features
+    
+- Create, delete and edit categories and todos
+- Edit the name and color of a category
+- Add tasks with an optional due date
+- Assign, change or remove the category of an existing task
+- Filter tasks by category
+- Delete all tasks or all categories with confirmation
 
 ## Prerequisites
 
-- [Node.js](https://nodejs.org) version 24. **Use [fnm](https://github.com/Schniz/fnm?tab=readme-ov-file#installation) to get the latest version**
-- [Pnpm](https://pnpm.io/installation#on-posix-systems) version 10. **Use pnpm official script for posix systems**
+Before running the project, make sure you have the following tools installed:
+- [Node.js](https://nodejs.org) version 24 recommended via [fnm](https://github.com/Schniz/fnm?tab=readme-ov-file#installation)
+- [Pnpm](https://pnpm.io/installation#on-posix-systems) version 10
 
 ## Setup
 
-1. Fork and clone this repository.
-2. From your CLI, move to the project repository with `cd`.
-3. Install the dependencies with `pnpm i`.
+1. Clone this repository and move to the project folder:
+```bash
+   git clone git@github.com:edsanagomes/web-todo-list.git
+   cd web-todo-list
+```
+2. Install the dependencies with `pnpm i`
 
-That's all ! You are ready to go.
+3. Start the app with `pnpm dev`
 
-## How to develop with this template ?
+4. Open [localhost:5173](http://localhost:5173/) in your browser
 
-This template is based on [vite](https://vite.dev/), with some additional
-tooling. Here are the most important things :
+## Important commands before commits
 
-- Use `pnpm dev` command to launch the development server on [localhost:5173](http://localhost:5173/).
-- Use `pnpm check-types` to launch the [TypeScript](https://www.typescriptlang.org/) type checker. This will verify the project type correctness.
-- Use `pnpm format` to format all project files correctly.
-- Use `pnpm lint` to run the [biome](https://biomejs.dev/) linter, and catch some errors statically.
-
-These commands allow you to create good quality commits. Don't forget to lint and format before your commits.
-
-## Continuous integration
-
-This repo includes three [GitHub actions](https://docs.github.com/en/actions) :
-
-- One to automatically deploy the project to GitHub pages. This workflow executes on each commit in the main branch. **You must update the `base` field in the [vite.config.ts](./vite.config.ts) file to your repository name for this to work !!! And activate GitHub pages source to `GitHub Actions` in your repository settings**.
-- One to check the code formatting, linting and types, this one executes on pull requests.
+- `pnpm check-types` : run the [TypeScript](https://www.typescriptlang.org/) will verify the project type correctness
+- `pnpm format` : to format all project files
+- `pnpm lint` : to run the [biome](https://biomejs.dev/) linter and catch some errors statically

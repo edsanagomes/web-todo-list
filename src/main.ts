@@ -1,10 +1,26 @@
 import './style.css'
-import { deleteTodos, getCategories, getTodos, updateTodos } from './api.ts'
-import { addCategory, renderCategories } from './categories'
-import { getCategoryTodos, renderCategorySelect } from './categoriesTodos'
+import {
+  deleteTodos,
+  getCategories,
+  getCategoryTodos,
+  getTodos,
+  updateTodos,
+} from './api.ts'
+import {
+  addCategory,
+  deleteAllCategories,
+  renderCategories,
+} from './categories'
+import {
+  createCategoryEditSelect,
+  getFilteredTodos,
+  renderCategorySelect,
+  renderFilterSelect,
+} from './categoriesTodos'
 import { elements } from './dom'
 import { addTodo } from './todos'
 import type { Category, CategoryTodo, Todo } from './types.ts'
+
 export const categories: Category[] = []
 export const categoryTodo: CategoryTodo[] = []
 
@@ -13,11 +29,14 @@ const {
   button,
   list,
   deleteAllBtn,
+  deleteAllCategoriesBtn,
   overdueMessage,
   errorMessage,
   deleteErrorMessage,
+  loadErrorMessage,
   categoryNameInput,
   categoryAddButton,
+  todoFilterSelect,
 } = elements
 const todos: Todo[] = []
 const requiredDomErreur =
@@ -32,22 +51,6 @@ if (
 ) {
   // ! - if elements doesn't exist
   throw new Error(requiredDomErreur)
-}
-
-function createCategorySpan(todo: Todo, item: HTMLLIElement): HTMLSpanElement {
-  const link = categoryTodo.find((entry) => entry.todo_id === todo.id)
-  const cat = link
-    ? categories.find((itemCat) => itemCat.id === link.category_id)
-    : undefined
-
-  const categorySpan = document.createElement('span')
-  if (cat) {
-    categorySpan.textContent = cat.title
-    item.style.borderColor = cat.color
-  } else {
-    categorySpan.textContent = 'no category'
-  }
-  return categorySpan
 }
 
 function createTodoRemoveButton(
@@ -80,15 +83,18 @@ function createTodoItem(
   }
   const checkbox = createCheckbox(todo)
   const span = createSpan(todo.title)
-  const categorySpan = createCategorySpan(todo, item)
+  const categorySelect = createCategoryEditSelect(
+    todo,
+    item,
+    categories,
+    categoryTodo,
+    renderTodos,
+    requiredDomErreur,
+  )
   const dateParagraph = createDateElement(todo.due_date)
   const removeBtn = createTodoRemoveButton(todo, errorMessageEl)
 
-  item.appendChild(checkbox)
-  item.appendChild(span)
-  item.appendChild(categorySpan)
-  item.appendChild(dateParagraph)
-  item.appendChild(removeBtn)
+  item.append(checkbox, span, categorySelect, dateParagraph, removeBtn)
   return item
 }
 
@@ -98,7 +104,7 @@ function renderTodos() {
     throw new Error(requiredDomErreur)
   }
   list.innerHTML = ''
-  todos.forEach((todo) => {
+  getFilteredTodos(todos, categoryTodo).forEach((todo) => {
     list.appendChild(createTodoItem(todo, errorMessage))
   })
   checkOverdueAlert()
@@ -185,12 +191,16 @@ async function deleteAll() {
   if (!errorMessage) {
     throw new Error(requiredDomErreur)
   }
+  if (!window.confirm('Are you sure you want to delete all todos?')) {
+    return
+  }
   errorMessage.textContent = ''
   try {
-    for (const todo of todos) {
+    for (const todo of [...todos]) {
       await deleteTodos(todo.id)
     }
     todos.length = 0
+    categoryTodo.length = 0
     renderTodos()
   } catch {
     errorMessage.textContent = deleteErrorMessage
@@ -210,19 +220,21 @@ async function loadTodos() {
     todos.splice(0, todos.length, ...fetchedTodos)
     categories.splice(0, categories.length, ...fetchedCategories)
     categoryTodo.splice(0, categoryTodo.length, ...fetchedLinks)
+    renderCategories(categories)
     renderCategorySelect(categories)
+    renderFilterSelect(categories)
     renderTodos()
   } catch {
-    errorMessage.textContent = deleteErrorMessage
+    errorMessage.textContent = loadErrorMessage
   }
 }
 
 button.addEventListener('click', () => {
-  addTodo(todos, renderTodos)
+  addTodo(todos, categoryTodo, renderTodos)
 })
 input.addEventListener('keydown', (event) => {
   if (event.key === 'Enter') {
-    addTodo(todos, renderTodos)
+    addTodo(todos, categoryTodo, renderTodos)
   }
 })
 categoryAddButton.addEventListener('click', () => {
@@ -235,4 +247,8 @@ categoryNameInput.addEventListener('keydown', (event) => {
 })
 
 deleteAllBtn.addEventListener('click', deleteAll)
+deleteAllCategoriesBtn?.addEventListener('click', () => {
+  deleteAllCategories(categories)
+})
 loadTodos()
+todoFilterSelect?.addEventListener('change', renderTodos)
