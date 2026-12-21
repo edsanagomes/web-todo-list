@@ -14,10 +14,7 @@ export function renderCategorySelect(categories: Category[]) {
   if (!todoCategorySelect) return
   todoCategorySelect.innerHTML = '<option value="">assign a category</option>'
   categories.forEach((category) => {
-    const option = document.createElement('option')
-    option.value = String(category.id)
-    option.textContent = category.title
-    todoCategorySelect.appendChild(option)
+    todoCategorySelect.innerHTML += `<option value=${String(category.id)}>${category.title}</option>`
   })
 }
 
@@ -27,10 +24,7 @@ export function renderFilterSelect(categories: Category[]) {
   todoFilterSelect.innerHTML =
     '<option value="">all</option><option value="none">no category</option>'
   categories.forEach((category) => {
-    const option = document.createElement('option')
-    option.value = String(category.id)
-    option.textContent = category.title
-    todoFilterSelect.appendChild(option)
+    todoFilterSelect.innerHTML += `<option value=${String(category.id)}>${category.title}</option>`
   })
   const stillExists =
     previousValue === 'none' ||

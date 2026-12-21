@@ -137,12 +137,10 @@ export function renderCategories(categories: Category[]) {
   if (!categoriesList) {
     throw new Error(missingDomErrorMessage)
   }
-  categoriesList.innerHTML = ''
-  categories.forEach((category) => {
-    categoriesList.appendChild(
-      createCategoryItem(category, categories, renderCategories),
-    )
-  })
+  const items = categories.map((category) =>
+    createCategoryItem(category, categories, renderCategories),
+  )
+  categoriesList.replaceChildren(...items)
   renderCategorySelect(categories)
   renderFilterSelect(categories)
 }
@@ -155,7 +153,7 @@ export async function deleteAllCategories(categories: Category[]) {
     errorMessage.textContent = ''
   }
   try {
-    for (const category of [...categories]) {
+    for (const category of categories) {
       await deleteCategory(category.id)
     }
     categories.length = 0
